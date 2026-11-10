@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {sceneAt}=require('../dist/journey.js');
+const {sceneAt}=require('../journey.js');
 assert.equal(sceneAt(0).name,'wave');
 assert.equal(sceneAt(.1).name,'turn');
 assert.equal(sceneAt(.4).name,'walk');
@@ -14,7 +14,7 @@ assert.ok(sceneAt(.7).frame<sceneAt(.9).frame);
 for(let n=0;n<=1000;n++){const s=sceneAt(n/1000);assert.ok(s.frame>=0&&s.frame<=9);}
 console.log('Journey phases, reverse scroll, travel, reduced motion, and 1001 frame boundaries passed.');
 
-const {guideVisible,deskPlacement,deskMarks}=require('../dist/journey.js');
+const {guideVisible,deskPlacement,deskMarks}=require('../journey.js');
 assert.equal(guideVisible(.4,true),true);
 for(const p of [0,.7,1,1.4,2.4,3.4,4])assert.equal(guideVisible(p,true),false);
 assert.equal(guideVisible(.4,false),false);

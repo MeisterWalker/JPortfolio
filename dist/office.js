@@ -19,7 +19,7 @@
   else{const index=rooms.reduce((best,room,i)=>room.getBoundingClientRect().top<innerHeight*.5?i:best,0);update(index);}
   clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>history.replaceState(null,'','#'+rooms[current].id),180);
  }
- document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{const index=rooms.findIndex(room=>'#'+room.id===link.hash);if(index>=0){event.preventDefault();go(index);}}));
+ document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{const index=rooms.findIndex(room=>'#'+room.id===link.hash);if(index>=0){event.preventDefault();if(link.id==='explore-home'&&desktop.matches&&!reduced.matches){rooms[0].classList.add('starting-tour');setTimeout(()=>{go(index);setTimeout(()=>rooms[0].classList.remove('starting-tour'),900);},420);}else go(index);}}));
  document.getElementById('next-room').addEventListener('click',()=>go(current===4?0:current+1));
  document.getElementById('previous-room').addEventListener('click',()=>go(current-1));
  tour.addEventListener('wheel',event=>{

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const Calculator=require('../dist/calculator.js');
+const Calculator=require('../calculator.js');
 function run(keys,expected){const c=new Calculator();keys.forEach(k=>c.input(k));assert.equal(c.display,expected);}
 run(['1','2','+','3','='],'15');
 run(['0','.','1','+','0','.','2','='],'0.3');

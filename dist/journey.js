@@ -18,6 +18,10 @@
     arrive:[[247,39,234],[264,52,234],[243,62,234],[251,43,234],[254,51,234],[276,49,214],[272,55,214],[270,50,214],[274,40,214],[274,47,214]],
     type:[[283,42,226],[277,41,226],[276,33,226],[278,27,226],[280,28,226],[287,42,220],[283,46,220],[286,35,220],[283,30,220],[284,28,220]]
   };
+  // Precomputed transparent-pixel bounds let the portfolio run from file://
+  // as well as from GitHub Pages. Browsers block canvas pixel inspection for
+  // local files, so these values are stored with the site instead.
+  const frameData={"wave":[[77,0,201,512,102.5,498],[364,0,202,512,104.5,498],[659,0,205,512,104.5,498],[943,0,216,512,116.5,498],[1243,0,223,512,123.5,498],[78,512,201,512,102.5,495],[357,512,212,512,112,495],[658,512,206,512,106,495],[952,512,208,512,108,495],[1264,512,200,512,100.5,495]],"turn":[[79,0,211,512,112,497],[381,0,206,512,106,497],[675,0,203,512,106.5,498],[974,0,195,512,104,498],[1290,0,190,512,101.5,497],[92,512,191,512,102,487],[392,512,197,512,100.5,488],[692,512,193,512,98,488],[994,512,190,512,92,488],[1301,512,186,512,92.5,489]],"walk":[[67,0,230,512,118.5,486],[368,0,226,512,116.5,487],[667,0,210,512,106,490],[952,0,243,512,120.5,487],[1259,0,240,512,125,487],[52,512,255,512,132,481],[362,512,247,512,120.5,482],[668,512,198,512,109,489],[955,512,244,512,118.5,482],[1263,512,245,512,121.5,482]],"arrive":[[35,0,353,396,176.5,382],[445,0,313,396,156,382],[851,0,280,396,140,382],[1230,0,285,396,142,382],[1633,0,292,396,146,382],[46,396,309,397,154,366],[448,396,294,397,146.5,366],[839,396,282,397,141,366],[1226,396,289,397,144.5,366],[1629,396,288,397,144,366]],"type":[[39,0,320,396,159,390],[434,0,315,396,157.5,390],[822,0,315,396,157,390],[1214,0,314,396,156.5,390],[1610,0,318,396,158.5,390],[38,396,321,397,160,387],[440,396,317,397,157.5,387],[825,396,320,397,159,387],[1216,396,317,397,157.5,387],[1610,396,320,397,159,387]]};
   if(typeof module!=='undefined') module.exports={sceneAt,guideVisible,deskPlacement,deskMarks};
   if(typeof document==='undefined') return;
   const elements=[...document.querySelectorAll('.pixel-wave')];
@@ -35,39 +39,13 @@
   });
   function framesFor(img, name) {
     if(name==='desk')return [{x:0,y:0,w:img.naturalWidth,h:img.naturalHeight,table:{width:805,center:666.5,y:538}}];
-    // Read source bounds once. Keep the source sheets unchanged.
-    const probe=document.createElement('canvas');probe.width=img.naturalWidth;probe.height=img.naturalHeight;
-    const ctx=probe.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
-    const pixels=ctx.getImageData(0,0,probe.width,probe.height).data;
-    return Array.from({length:10},(_,i)=>{
-      const x=Math.round(i%5*probe.width/5),y=Math.round(Math.floor(i/5)*probe.height/2);
-      const w=Math.round((i%5+1)*probe.width/5)-x,h=Math.round((Math.floor(i/5)+1)*probe.height/2)-y;
-      let left=w,right=0,top=h,bottom=0,headLeft=w,headRight=0;
-      for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
-        if(pixels[((y+yy)*probe.width+x+xx)*4+3]<180)continue;
-        left=Math.min(left,xx);right=Math.max(right,xx);top=Math.min(top,yy);bottom=Math.max(bottom,yy);
-        if(yy<70){headLeft=Math.min(headLeft,xx);headRight=Math.max(headRight,xx);}
-      }
-      const standing=['wave','turn','walk'].includes(name);
-      const anchor=standing&&headRight>headLeft?(headLeft+headRight)/2:(left+right)/2;
-      // Ignore disconnected fragments from adjacent cells when choosing the crop.
-      const seen=new Uint8Array(w*h);let largest={size:0,left:0,right:w-1};
-      const solid=(xx,yy)=>pixels[((y+yy)*probe.width+x+xx)*4+3]>=100;
-      for(let sy=0;sy<h;sy++)for(let sx=0;sx<w;sx++){
-        const start=sy*w+sx;if(seen[start]||!solid(sx,sy))continue;
-        const stack=[start];seen[start]=1;let size=0,min=sx,max=sx;
-        while(stack.length){const index=stack.pop(),xx=index%w,yy=Math.floor(index/w);size++;min=Math.min(min,xx);max=Math.max(max,xx);
-          for(const [nx,ny] of [[xx-1,yy],[xx+1,yy],[xx,yy-1],[xx,yy+1]]){
-            if(nx<0||nx>=w||ny<0||ny>=h)continue;const ni=ny*w+nx;
-            if(!seen[ni]&&solid(nx,ny)){seen[ni]=1;stack.push(ni);}
-          }
-        }
-        if(size>largest.size)largest={size,left:min,right:max};
-      }
-      const cropLeft=Math.max(0,largest.left-1),cropRight=Math.min(w-1,largest.right+1);
+    return frameData[name].map((frame,i)=>{
+      const [x,y,w,h,anchor,bottom]=frame;
       const mark=deskMarks[name]?.[i];
+      const cellLeft=Math.round(i%5*img.naturalWidth/5);
+      const cropLeft=x-cellLeft;
       const table=mark?{width:mark[0],center:mark[1]+mark[0]/2-cropLeft,y:mark[2]}:null;
-      return {x:x+cropLeft,y,w:cropRight-cropLeft+1,h,anchor:anchor-cropLeft,bottom,table};
+      return {x,y,w,h,anchor,bottom,table};
     });
   }
   function updateProgress(){
