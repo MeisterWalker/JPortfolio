@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const listeners={};let top=900;
+const sprite=()=>({classes:{},classList:{toggle(name,value){this.owner.classes[name]=value;}},setAttribute(){}});
+const hero=sprite(),mobile=sprite();hero.classList.owner=hero;mobile.classList.owner=mobile;
+const reduced={matches:false,addEventListener:(event,fn)=>listeners.reduce=fn};
+const desktop={matches:true,addEventListener:(event,fn)=>listeners.desktop=fn};
+const document={hidden:false,querySelectorAll:()=>[hero,mobile],querySelector:q=>q==='#portrait'?hero:{getBoundingClientRect:()=>({top})},addEventListener:(event,fn)=>listeners[event]=fn};
+const window={addEventListener:(event,fn)=>listeners[event]=fn};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/wave.js'),'utf8'),{document,window,matchMedia:q=>q.includes('reduced')?reduced:desktop,innerHeight:900,requestAnimationFrame:fn=>fn()});
+assert.equal(hero.classes['is-coffee'],false);assert.equal(hero.classes['is-playing'],true);
+top=400;listeners.scroll();assert.equal(hero.classes['is-coffee'],true);
+top=900;listeners.scroll();assert.equal(hero.classes['is-coffee'],false);
+top=400;desktop.matches=false;listeners.desktop();assert.equal(hero.classes['is-coffee'],false);
+reduced.matches=true;listeners.reduce();assert.equal(hero.classes['is-playing'],false);assert.equal(mobile.classes['is-playing'],false);
+reduced.matches=false;document.hidden=true;listeners.visibilitychange();assert.equal(hero.classes['is-playing'],false);
+document.hidden=false;listeners.visibilitychange();assert.equal(hero.classes['is-playing'],true);
+assert.ok(!fs.readFileSync(path.join(__dirname,'../dist/index.html'),'utf8').includes('wave-toggle'));
+console.log('Home/About switching, mobile, reduced motion, visibility, and no-button checks passed.');

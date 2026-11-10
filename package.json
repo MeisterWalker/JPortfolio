@@ -1,0 +1,1 @@
+{"name":"john-paul-portfolio","version":"1.0.0","private":true,"scripts":{"start":"node server.cjs","test":"node qa/calculator.test.cjs && node qa/journey.test.cjs && node qa/office.test.cjs"}}

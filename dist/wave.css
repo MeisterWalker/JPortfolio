@@ -1,0 +1,37 @@
+.pixel-portrait .portrait-frame{inset:90px 16px 82px;display:flex;align-items:center;justify-content:center}
+.pixel-wave{height:100%;max-width:100%;aspect-ratio:3/5;background-image:url('assets/jp-wave.png');background-size:500% 200%;background-repeat:no-repeat;background-position:0 0;transform:translate(-8.43099%,0%);image-rendering:pixelated;animation:jp-wave 3.2s steps(1,end) infinite;animation-play-state:paused}
+.pixel-wave.is-playing{animation-play-state:running}
+
+
+
+@keyframes jp-wave{
+  0%,10%{background-position:0% 0%;transform:translate(-8.43099%,0%)}
+  13%{background-position:25% 0%;transform:translate(-2.34375%,0%)}
+  16%{background-position:50% 0%;transform:translate(1.62760%,0%)}
+  19%{background-position:75% 0%;transform:translate(5.27344%,0%)}
+  23%{background-position:100% 0%;transform:translate(5.33854%,0%)}
+  27%{background-position:0% 100%;transform:translate(-8.43099%,0.58594%)}
+  31%{background-position:25% 100%;transform:translate(-2.50651%,0.58594%)}
+  35%{background-position:50% 100%;transform:translate(1.62760%,0.58594%)}
+  39%{background-position:75% 100%;transform:translate(5.11068%,0.58594%)}
+  43%,100%{background-position:100% 100%;transform:translate(6.15234%,0.58594%)}
+}
+@media(max-width:600px){.pixel-portrait .portrait-frame{inset:80px 12px 82px}}
+@media(prefers-reduced-motion:reduce){.pixel-wave{animation:none!important;background-position:0 0}}
+
+.pixel-wave.is-coffee{background-image:url('assets/jp-coffee.png');animation-name:jp-coffee;animation-duration:4s;transform:translate(-3.22266%,0%)}
+.about-coffee{display:none}
+.pixel-portrait.is-reading .portrait-caption{opacity:1}
+@keyframes jp-coffee{
+  0%,8%{background-position:0% 0%;transform:translate(-3.22266%,0%);clip-path:inset(0 0 0 0.00000%)}
+  12%{background-position:25% 0%;transform:translate(-0.55339%,0%);clip-path:inset(0 0 0 4.55729%)}
+  18%{background-position:50% 0%;transform:translate(0.48828%,0%);clip-path:inset(0 0 0 0.00000%)}
+  24%{background-position:75% 0%;transform:translate(2.18099%,0%);clip-path:inset(0 0 0 0.65104%)}
+  30%{background-position:100% 0%;transform:translate(3.87370%,0%);clip-path:inset(0 0 0 0.00000%)}
+  38%{background-position:0% 100%;transform:translate(-3.38542%,3.3203125%);clip-path:inset(0 0 0 0.00000%)}
+  46%{background-position:25% 100%;transform:translate(-0.71615%,3.3203125%);clip-path:inset(0 0 0 4.55729%)}
+  56%{background-position:50% 100%;transform:translate(0.65104%,3.3203125%);clip-path:inset(0 0 0 0.00000%)}
+  64%{background-position:75% 100%;transform:translate(1.69271%,3.3203125%);clip-path:inset(0 0 0 0.00000%)}
+  72%,100%{background-position:100% 100%;transform:translate(3.87370%,3.3203125%);clip-path:inset(0 0 0 0.00000%)}
+}
+@media(max-width:600px){.about-coffee{display:flex;justify-content:center;align-items:center;height:340px;background:var(--sage);margin:30px 0 35px;padding:12px 20px}.about-coffee .pixel-wave{height:100%}}
